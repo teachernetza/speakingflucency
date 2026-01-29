@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fluency Flow Workshop | by Teacher Netza</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5; --secondary: #0ea5e9; --bg-body: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.98); --text-main: #0f172a;
+            --accent: #d97706; --success: #10b981; --error: #ef4444; --border: #e2e8f0;
+        }
+        .dark-mode {
+            --bg-body: #0f172a; --card-bg: rgba(30, 41, 59, 0.98);
+            --text-main: #f8fafc; --accent: #fbbf24; --border: #334155;
+        }
+
+        body { font-family: 'Outfit', sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; transition: 0.3s; overflow-x: hidden; }
+        
+        /* Progress */
+        .progress-stepper { position: fixed; top: 0; left: 0; height: 6px; background: var(--success); width: 0%; z-index: 2000; transition: 0.4s; }
+
+        /* Nav Bar */
+        nav { backdrop-filter: blur(15px); background: var(--card-bg); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--primary); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .logo-box { display: flex; flex-direction: column; }
+        .logo-main { font-weight: 800; font-size: 1.2rem; color: var(--primary); letter-spacing: -0.5px; }
+        .logo-sub { font-size: 0.75rem; font-weight: 400; color: var(--text-main); opacity: 0.7; }
+        
+        .nav-links { display: flex; gap: 8px; overflow-x: auto; padding: 5px; }
+        .nav-btn { padding: 10px 16px; border: none; background: transparent; font-weight: 600; cursor: pointer; border-radius: 12px; color: var(--text-main); transition: 0.3s; white-space: nowrap; font-size: 0.9rem; }
+        .nav-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+
+        /* Container */
+        .container { max-width: 900px; margin: 2rem auto; padding: 0 20px; min-height: 65vh; }
+        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 35px; padding: 2.5rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1); animation: slideUp 0.5s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: 2.5rem; font-weight: 800; margin-top: 0; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Arcs Precision */
+        .connector { white-space: nowrap; font-weight: 800; color: var(--primary); }
+        .arc { color: var(--accent); font-size: 1.5em; position: relative; top: 0.28em; margin: 0 -0.12em; line-height: 0; display: inline-block; font-weight: normal; }
+
+        /* Example Items */
+        .example-grid { display: grid; gap: 12px; margin: 1.5rem 0; }
+        .flow-item { background: var(--bg-body); padding: 1.2rem 1.5rem; border-radius: 20px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 15px; transition: 0.2s; }
+        .flow-item:hover { border-color: var(--primary); transform: translateX(5px); }
+        .listen-btn { background: var(--primary); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2); font-size: 1.2rem; }
+
+        /* Lab Zone */
+        .recorder-zone { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 30px; padding: 2.5rem; color: white; text-align: center; margin-top: 2rem; }
+        .record-btn { width: 90px; height: 90px; border-radius: 50%; border: 6px solid rgba(255,255,255,0.3); background: white; color: var(--error); font-size: 2.5rem; cursor: pointer; transition: 0.3s; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+        .record-btn.recording { animation: pulse 1s infinite; background: var(--error); color: white; border-color: rgba(255,255,255,0.5); }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+        audio { margin-top: 20px; width: 100%; border-radius: 12px; }
+
+        /* WhatsApp Float */
+        .wa-float { position: fixed; bottom: 30px; right: 30px; background: #25d366; color: white; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; box-shadow: 0 10px 25px rgba(37, 211, 102, 0.4); text-decoration: none; z-index: 2000; transition: 0.3s; }
+        .wa-float:hover { transform: scale(1.1) rotate(10deg); }
+
+        /* Footer */
+        footer { margin-top: 4rem; padding: 4rem 2rem; background: var(--card-bg); text-align: center; border-top: 1px solid var(--border); }
+        .contact-box { max-width: 600px; margin: 0 auto; background: var(--bg-body); padding: 2.5rem; border-radius: 35px; border: 1px solid var(--border); }
+        .theme-toggle { background: var(--primary); color: white; border: none; width: 45px; height: 45px; border-radius: 12px; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            nav { padding: 1rem; }
+            .logo-main { font-size: 1rem; }
+            .card { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+            .nav-links { padding: 5px 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-stepper" id="progress"></div>
+
+<nav>
+    <div class="logo-box">
+        <div class="logo-main">FLUENCY FLOW PRO</div>
+        <div class="logo-sub">by Teacher Netza</div>
+    </div>
+    <div class="nav-links">
+        <button class="nav-btn active" onclick="loadPage(0)">🏠 Inicio</button>
+        <button class="nav-btn" onclick="loadPage(1)">🚀 C+V</button>
+        <button class="nav-btn" onclick="loadPage(2)">✨ V+V</button>
+        <button class="nav-btn" onclick="loadPage(3)">🔗 C+C</button>
+        <button class="nav-btn" onclick="loadPage(4)">🎙️ Lab</button>
+    </div>
+    <button class="theme-toggle" onclick="toggleDark()">🌓</button>
+</nav>
+
+<div class="container">
+    <div id="content" class="card">
+        </div>
+</div>
+
+<a href="https://wa.me/523231116425?text=Hola%20Teacher%20Netza%2C%20vi%20tu%20taller%20de%20fluidez%20y%20me%20gustar%C3%ADa%20más%20información%20sobre%20tus%20clases." class="wa-float" target="_blank">
+    <svg width="35" height="35" fill="currentColor" viewBox="0 0 16 16"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.601 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
+</a>
+
+<footer>
+    <div class="contact-box">
+        <h2 style="margin-top:0">Avanza en tu Inglés</h2>
+        <p>¿Te gustaría mejorar tu pronunciación con asesoría personalizada?</p>
+        <a href="mailto:teacher.netza.varo@gmail.com" style="color:var(--primary); font-weight: 800; font-size: 1.2rem; text-decoration:none;">teacher.netza.varo@gmail.com</a>
+        <p style="margin-top:20px; font-weight: 600; opacity: 0.8;">Tepic, Nayarit | México</p>
+    </div>
+    <p style="margin-top: 3rem; font-weight: 600; font-size: 0.9rem; opacity: 0.7;">© 2026 Teacher Netza | GNU GPL v3.0</p>
+</footer>
+
+<script>
+    const pages = [
+        {
+            title: "Fluency Blueprint (Nivel B2)",
+            html: `
+                <p>La fluidez real no se trata de hablar rápido, sino de <strong>conectar tus sonidos</strong> de forma natural para que tu discurso fluya sin interrupciones.</p>
+                <div style="background:var(--bg-body); padding:2rem; border-radius:25px; border:2px solid var(--primary); margin:2rem 0; text-align:center;">
+                    <span style="color:var(--error); font-weight:800; font-size:0.8rem; display:block;">ESTILO CORTADO 🤖</span>
+                    <p style="font-size:1.5rem; margin:10px 0;">"I... want... an... apple."</p>
+                    <span style="color:var(--success); font-weight:800; font-size:0.8rem; display:block;">ESTILO FLUIDO 🌊</span>
+                    <p style="font-size:1.5rem; margin:10px 0;">"I<span class='connector'>wa<span class='arc'>‿</span>n</span>ta<span class='connector'>na<span class='arc'>‿</span>pple</span>."</p>
+                    <button class="listen-btn" style="margin:10px auto 0;" onclick="speak('I want an apple')">🔊</button>
+                </div>
+                <p>Domina las 3 reglas de conexión para elevar tu nivel avanzado.</p>
+            `
+        },
+        {
+            title: "Linking: Consonante + Vocal",
+            html: `
+                <p>Arrastra la consonante final hacia la vocal inicial. Es la base de la fluidez en inglés.</p>
+                <div class="example-grid">
+                    ${renderEx("🛑 Sto<span class='connector'>p<span class='arc'>‿</span>i</span>t", "Stop it")}
+                    ${renderEx("🌅 Ge<span class='connector'>t<span class='arc'>‿</span>u</span>p", "Get up")}
+                    ${renderEx("🍎 A<span class='connector'>n<span class='arc'>‿</span>a</span>pple", "An apple")}
+                    ${renderEx("👀 Loo<span class='connector'>k<span class='arc'>‿</span>a</span>t", "Look at")}
+                    ${renderEx("⏰ Wa<span class='connector'>ke<span class='arc'>‿</span>u</span>p", "Wake up")}
+                    ${renderEx("☕ Fil<span class='connector'>l<span class='arc'>‿</span>i</span>t", "Fill it")}
+                    ${renderEx("📖 Rea<span class='connector'>d<span class='arc'>‿</span>a</span> book", "Read a book")}
+                    ${renderEx("💡 Tur<span class='connector'>n<span class='arc'>‿</span>o</span>ff", "Turn off")}
+                    ${renderEx("🧥 Put i<span class='connector'>t<span class='arc'>‿</span>o</span>n", "Put it on")}
+                    ${renderEx("👋 Come o<span class='connector'>n<span class='arc'>‿</span>i</span>n", "Come on in")}
+                </div>
+            `
+        },
+        {
+            title: "Intrusion: Vocal + Vocal",
+            html: `
+                <p>Cuando dos vocales chocan, insertamos un puente invisible: <strong>/j/</strong> o <strong>/w/</strong>.</p>
+                <h3>Puente /j/ (Tras sonidos ee, ay, ie)</h3>
+                <div class="example-grid">
+                    ${renderEx("👁️ See /j/ it", "See it")}
+                    ${renderEx("🤝 I /j/ agree", "I agree")}
+                    ${renderEx("✈️ They /j/ are", "They are")}
+                    ${renderEx("👩‍🏫 She /j/ is", "She is")}
+                    ${renderEx("🏖️ Day /j/ off", "Day off")}
+                </div>
+                <h3>Puente /w/ (Tras sonidos oo, oh, ow)</h3>
+                <div class="example-grid">
+                    ${renderEx("🚪 Go /w/ out", "Go out")}
+                    ${renderEx("✅ Do /w/ it", "Do it")}
+                    ${renderEx("🙋‍♂️ You /w/ are", "You are")}
+                    ${renderEx("🍏 Two /w/ apples", "Two apples")}
+                    ${renderEx("🚫 No /w/ answer", "No answer")}
+                </div>
+            `
+        },
+        {
+            title: "Geminates: Consonante + Consonante",
+            html: `
+                <p>Si las letras son iguales, alarga el sonido. No hagas pausa.</p>
+                <div class="example-grid">
+                    ${renderEx("🐶 Ba<span class='connector'>d<span class='arc'>‿</span>d</span>og", "Bad dog")}
+                    ${renderEx("🎉 Soci<span class='connector'>al<span class='arc'>‿</span>l</span>ife", "Social life")}
+                    ${renderEx("🛒 Sto<span class='connector'>p<span class='arc'>‿</span>p</span>ushing", "Stop pushing")}
+                    ${renderEx("⚽ Bi<span class='connector'>g<span class='arc'>‿</span>g</span>ame", "Big game")}
+                    ${renderEx("🐈 Blac<span class='connector'>k<span class='arc'>‿</span>c</span>at", "Black cat")}
+                    ${renderEx("👗 Re<span class='connector'>d<span class='arc'>‿</span>d</span>ress", "Red dress")}
+                    ${renderEx("🚌 Bu<span class='connector'>s<span class='arc'>‿</span>s</span>tation", "Bus station")}
+                    ${renderEx("☎️ Te<span class='connector'>ll<span class='arc'>‿</span>L</span>inda", "Tell Linda")}
+                    ${renderEx("📚 Boo<span class='connector'>k<span class='arc'>‿</span>c</span>lub", "Book club")}
+                    ${renderEx("💼 Le<span class='connector'>ss<span class='arc'>‿</span>s</span>erious", "Less serious")}
+                </div>
+            `
+        },
+        {
+            title: "🎙️ The Lab: Desafío B2",
+            html: `
+                <p>Aplica todas las conexiones en esta frase avanzada y graba tu intento:</p>
+                <div style="background:var(--bg-body); padding:1.5rem; border-radius:20px; margin:1.5rem 0; border:1px solid var(--primary); text-align:center;">
+                    <p style="font-size:1.3rem; font-weight:600; margin-bottom:10px;">"I see it a lot in a big game."</p>
+                    <button class="listen-btn" style="margin:0 auto" onclick="speak('I see it a lot in a big game')">🔊</button>
+                </div>
+                <div class="recorder-zone">
+                    <button id="recBtn" class="record-btn" onclick="toggleRec()">🎤</button>
+                    <p id="status" style="margin-top:15px; font-weight:800;">Toca para empezar</p>
+                    <audio id="playback" controls style="display:none;"></audio>
+                </div>
+            `
+        }
+    ];
+
+    function renderEx(vis, plain) {
+        return `<div class="flow-item"><span>${vis}</span><button class="listen-btn" onclick="speak('${plain}')">🔊</button></div>`;
+    }
+
+    function loadPage(idx) {
+        document.getElementById('content').innerHTML = `<h1>${pages[idx].title}</h1>${pages[idx].html}`;
+        document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+        document.getElementById('progress').style.width = ((idx + 1) / 5 * 100) + "%";
+        if(idx === 4) confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#4f46e5', '#0ea5e9'] });
+    }
+
+    function toggleDark() { document.body.classList.toggle('dark-mode'); }
+    function speak(t) { const m = new SpeechSynthesisUtterance(t); m.lang = 'en-US'; m.rate = 0.8; window.speechSynthesis.speak(m); }
+
+    let mediaRecorder, chunks = [];
+    async function toggleRec() {
+        const btn = document.getElementById('recBtn'), status = document.getElementById('status'), play = document.getElementById('playback');
+        if (!mediaRecorder || mediaRecorder.state === "inactive") {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = e => chunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'audio/wav' });
+                    play.src = URL.createObjectURL(blob);
+                    play.style.display = 'block';
+                    status.innerText = "¡Excelente! Escucha tu intento:";
+                    btn.classList.remove('recording');
+                    confetti({ particleCount: 80, spread: 50 });
+                };
+                chunks = []; mediaRecorder.start();
+                btn.classList.add('recording'); status.innerText = "GRABANDO... (Toca para parar)";
+            } catch (err) { alert("Micrófono no disponible."); }
+        } else { mediaRecorder.stop(); }
+    }
+
+    loadPage(0);
+</script>
+
+</body>
+</html>
